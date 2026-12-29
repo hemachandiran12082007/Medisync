@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MediSync - Understand Your Prescription</title>
+<style>
+  :root {
+    --primary: #0F766E;
+    --primary-dark: #115E59;
+    --primary-light: #CCFBF1;
+    --accent: #F59E0B;
+    --text: #0F172A;
+    --muted: #475569;
+    --border: #E2E8F0;
+    --bg: #F8FAFC;
+    --white: #FFFFFF;
+    --danger: #B45309;
+    --danger-bg: #FFFBEB;
+    --error: #991B1B;
+    --error-bg: #FEF2F2;
+    --radius: 14px;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Inter", "Segoe UI", "Nirmala UI", "Latha", system-ui, -apple-system, sans-serif;
+    color: var(--text); background: var(--bg); line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input, textarea, select { font: inherit; }
+  [hidden] { display: none !important; }
+
+  .container { width: 100%; max-width: 1232px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 80px 0; scroll-margin-top: 80px; }
+  .section-head { margin-bottom: 40px; }
+  h1, h2, h3, h4 { line-height: 1.2; font-weight: 700; }
+  h1 { font-size: 48px; letter-spacing: -0.02em; }
+  h2 { font-size: 36px; letter-spacing: -0.01em; }
+  h3 { font-size: 20px; }
+  h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; }
+  .lead { font-size: 18px; color: var(--muted); max-width: 680px; margin-top: 14px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 22px; border-radius: 10px; border: 1px solid transparent;
+    font-weight: 600; cursor: pointer; transition: all .2s ease; text-decoration: none;
+  }
+  .btn-primary { background: var(--primary); color: var(--white); }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: var(--white); color: var(--primary); border-color: var(--primary); }
+  .btn-outline:hover { background: var(--primary-light); }
+  .btn-block { width: 100%; }
+  .btn:disabled { opacity: .6; cursor: not-allowed; }
+
+  .badge {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    background: var(--primary-light); color: var(--primary-dark); font-size: 13px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-warn { background: var(--danger-bg); color: var(--danger); border: 1px solid #FCD34D; }
+
+  .card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px;
+  }
+  .icon-circle {
+    width: 48px; height: 48px; border-radius: 12px; background: var(--primary-light); color: var(--primary);
+    display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+  }
+
+  /* Navigation */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+  }
+  .nav .container { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 16px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: var(--primary-dark); }
+  .logo-mark {
+    width: 36px; height: 36px; border-radius: 10px; background: var(--primary); color: var(--white);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a { font-size: 15px; color: var(--muted); font-weight: 500; }
+  .nav-links a:hover { color: var(--primary); }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .lang-select {
+    border: 1px solid var(--border); background: var(--white); border-radius: 8px;
+    padding: 8px 12px; font-size: 14px; color: var(--muted); cursor: pointer;
+  }
+  .nav-login { font-weight: 600; color: var(--muted); padding: 8px 12px; }
+  .nav-cta { padding: 9px 16px; font-size: 14px; }
+
+  /* Hero */
+  .hero { padding: 72px 0; }
+  .hero .container { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .hero-text .badge { margin-bottom: 20px; }
+  .hero-text h1 { margin-bottom: 20px; }
+  .hero-text p { font-size: 18px; color: var(--muted); margin-bottom: 28px; }
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 36px; }
+  .trust { display: flex; gap: 28px; flex-wrap: wrap; }
+  .trust div { font-size: 15px; color: var(--muted); font-weight: 500; }
+  .hero-art {
+    background: linear-gradient(135deg, var(--primary-light), #E0F2FE);
+    border-radius: 24px; min-height: 420px; padding: 28px;
+    display: flex; flex-direction: column; justify-content: center; gap: 14px;
+  }
+  .phone-mock { background: var(--white); border-radius: 20px; box-shadow: var(--shadow); padding: 20px; max-width: 340px; margin: 0 auto; width: 100%; }
+  .rx-line { height: 10px; border-radius: 6px; background: var(--border); margin-bottom: 10px; }
+  .rx-line.short { width: 60%; }
+  .rx-line.accent { background: var(--primary-light); }
+  .med-chip { display: flex; align-items: center; gap: 12px; background: var(--white); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .med-chip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+  .med-chip strong { display: block; font-size: 15px; }
+  .med-chip small { color: var(--muted); font-size: 13px; }
+
+  /* Language */
+  .language { padding-top: 0; }
+  .lang-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .lang-btn {
+    background: var(--white); border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 22px 10px; text-align: center; cursor: pointer; transition: all .2s;
+  }
+  .lang-btn:hover:not(:disabled) { border-color: var(--primary); }
+  .lang-btn.active { border-color: var(--primary); background: var(--primary-light); }
+  .lang-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .lang-btn .native { font-size: 20px; font-weight: 700; display: block; }
+  .lang-btn .english { font-size: 13px; color: var(--muted); display: block; margin-top: 4px; }
+  .note { font-size: 14px; color: var(--muted); margin-top: 16px; }
+
+  /* Medicine database */
+  .db-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
+  .search {
+    display: flex; align-items: center; gap: 12px; background: var(--white);
+    border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-bottom: 18px;
+  }
+  .search input { border: none; outline: none; flex: 1; font-size: 16px; background: transparent; }
+  .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .tab {
+    border: 1px solid var(--border); background: var(--white); color: var(--muted);
+    padding: 8px 16px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 600;
+  }
+  .tab.active { background: var(--primary); color: var(--white); border-color: var(--primary); }
+  .med-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .med-card { border-top: 4px solid var(--primary); display: flex; flex-direction: column; }
+  .med-card h3 { margin: 12px 0 8px; }
+  .med-card p { color: var(--muted); font-size: 15px; }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 0; }
+
+  /* Expandable details */
+  .more { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .more summary { cursor: pointer; color: var(--primary); font-weight: 600; font-size: 14px; list-style: none; }
+  .more summary::-webkit-details-marker { display: none; }
+  .more-body { margin-top: 12px; }
+
+  /* Upload */
+  .upload-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: start; }
+  .dropzone {
+    border: 2px dashed #99F6E4; border-radius: var(--radius); background: var(--white);
+    padding: 44px 24px; text-align: center; cursor: pointer; transition: all .2s;
+  }
+  .dropzone:focus-visible { outline: 3px solid var(--primary-light); outline-offset: 2px; }
+  .dropzone:hover, .dropzone.drag { border-color: var(--primary); background: var(--primary-light); }
+  .dropzone .icon-circle { margin: 0 auto 16px; }
+  .dropzone h3 { margin-bottom: 6px; }
+  .dropzone p { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
+  .formats { display: flex; gap: 8px; justify-content: center; margin-top: 18px; }
+  .formats span { border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .file-name { margin-top: 16px; font-size: 14px; color: var(--primary-dark); font-weight: 600; min-height: 20px; }
+  .status { margin-top: 12px; padding: 12px 14px; border-radius: 10px; font-size: 14px; }
+  .status.info { background: var(--primary-light); color: var(--primary-dark); }
+  .status.err { background: var(--error-bg); color: var(--error); border: 1px solid #FECACA; }
+  .status.ok { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+  .review { margin-top: 20px; text-align: left; }
+  .review label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+  .review textarea {
+    width: 100%; min-height: 150px; padding: 14px; border: 1px solid var(--border); border-radius: 10px;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; resize: vertical;
+  }
+  .review .hint { font-size: 13px; color: var(--muted); margin: 8px 0 12px; }
+  .steps { display: flex; flex-direction: column; gap: 16px; }
+  .step { display: flex; gap: 16px; align-items: flex-start; }
+  .step .num {
+    width: 40px; height: 40px; border-radius: 10px; background: var(--primary); color: var(--white);
+    display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;
+  }
+  .step h3 { font-size: 17px; margin-bottom: 4px; }
+  .step p { color: var(--muted); font-size: 15px; }
+
+  /* Results */
+  .summary-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px 24px; margin-bottom: 28px; box-shadow: var(--shadow);
+  }
+  .summary-bar p { color: var(--muted); font-size: 15px; }
+  .summary-bar strong { color: var(--text); }
+  .dash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: start; }
+  .med-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 16px; align-items: flex-start; }
+  .med-head h3 { margin-bottom: 4px; }
+  .med-head small { color: var(--muted); font-size: 14px; }
+  .instr { background: var(--bg); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+  .instr .value { font-weight: 600; font-size: 15px; white-space: pre-line; word-break: break-word; }
+  .info-block { margin-bottom: 14px; }
+  .info-block p { font-size: 15px; color: var(--muted); }
+  .warning-callout { background: var(--danger-bg); border: 1px solid #FCD34D; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+  .warning-callout strong { color: var(--danger); display: block; margin-bottom: 6px; }
+  .warning-callout p { font-size: 14px; color: var(--text); margin-bottom: 6px; word-break: break-word; }
+  .next-step { border-top: 1px solid var(--border); padding-top: 14px; }
+  .next-step p { font-size: 14px; color: var(--muted); }
+  .disclaimer-line { font-size: 13px; color: var(--muted); margin-top: 16px; }
+
+  /* How it works */
+  .how { background: var(--white); }
+  .how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .how-card .icon-circle { margin-bottom: 18px; }
+  .how-card h3 { margin-bottom: 8px; }
+  .how-card p { color: var(--muted); font-size: 15px; }
+
+  /* Feedback */
+  .feedback-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .sample { margin-bottom: 20px; }
+  .stars { color: var(--accent); font-size: 16px; letter-spacing: 2px; }
+  .sample-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .sample p.quote { font-size: 15px; margin-bottom: 12px; }
+  .sample small { color: var(--muted); font-size: 13px; }
+  .form-card h3 { font-size: 24px; margin-bottom: 24px; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .field input {
+    width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--white); font-size: 15px; outline: none; transition: border-color .2s;
+  }
+  .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+  .field input.invalid { border-color: var(--danger); }
+  .form-msg { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 14px; display: none; }
+  .form-msg.show { display: block; }
+  .form-msg.ok { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+  .form-msg.err { background: var(--error-bg); color: var(--error); border: 1px solid #FECACA; }
+
+  /* FAQ */
+  .faq { max-width: 896px; margin: 0 auto; }
+  .faq-head { text-align: center; margin-bottom: 40px; }
+  .faq-head .lead { margin-left: auto; margin-right: auto; }
+  .faq details {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; overflow: hidden;
+  }
+  .faq summary {
+    list-style: none; cursor: pointer; padding: 20px 24px; font-weight: 600; font-size: 17px;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-size: 22px; color: var(--primary); }
+  .faq details[open] summary::after { content: "\2212"; }
+  .faq details p { padding: 0 24px 20px; color: var(--muted); font-size: 15px; }
+
+  /* Disclaimer */
+  .disclaimer {
+    background: var(--danger-bg); border: 1px solid #FCD34D; border-radius: var(--radius);
+    padding: 28px; display: flex; gap: 20px; align-items: flex-start;
+  }
+  .disclaimer .icon-circle { background: #FDE68A; color: var(--danger); }
+  .disclaimer h3 { margin-bottom: 8px; color: var(--danger); }
+  .disclaimer p { color: var(--text); font-size: 15px; }
+
+  /* Footer */
+  footer { background: var(--text); color: #CBD5E1; padding: 64px 0 28px; }
+  .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 48px; margin-bottom: 40px; }
+  footer .logo { color: var(--white); margin-bottom: 16px; }
+  footer h4 { color: var(--white); }
+  footer .tagline { font-size: 16px; font-weight: 600; color: var(--white); margin-bottom: 10px; }
+  footer .desc { font-size: 14px; max-width: 380px; }
+  footer ul { list-style: none; }
+  footer li { margin-bottom: 10px; }
+  footer li a { font-size: 15px; }
+  footer li a:hover { color: var(--white); }
+  .footer-bottom { border-top: 1px solid #334155; padding-top: 24px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    h1 { font-size: 40px; }
+    h2 { font-size: 30px; }
+    .nav-links { display: none; }
+    .hero .container, .upload-layout, .feedback-grid { grid-template-columns: 1fr; }
+    .lang-grid { grid-template-columns: repeat(3, 1fr); }
+    .med-grid, .dash-grid, .how-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 640px) {
+    section { padding: 56px 0; }
+    h1 { font-size: 32px; }
+    h2 { font-size: 26px; }
+    .nav-login, .lang-select { display: none; }
+    .lang-grid { grid-template-columns: repeat(2, 1fr); }
+    .med-grid, .dash-grid, .how-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .hero-art { min-height: 300px; }
+    .form-card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<header class="nav">
+  <div class="container">
+    <a href="#top" class="logo"><span class="logo-mark">&#10010;</span><span>MediSync</span></a>
+    <nav class="nav-links">
+      <a href="#medicines">Explore Medicines</a>
+      <a href="#upload">Upload Prescription</a>
+      <a href="#how">How It Works</a>
+      <a href="#feedback">Feedback</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-right">
+      <select class="lang-select" id="navLang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ta">தமிழ்</option>
+        <option disabled>हिन्दी (coming soon)</option>
+        <option disabled>తెలుగు (coming soon)</option>
+        <option disabled>മലയാളം (coming soon)</option>
+        <option disabled>ಕನ್ನಡ (coming soon)</option>
+      </select>
+      <a href="#faq" class="nav-login">Help</a>
+      <a href="#upload" class="btn btn-primary nav-cta">Get Started</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-text">
+        <span class="badge">&#128737; Private &amp; Secure Prescription Help</span>
+        <h1>Your Doctor Prescribed It. Now Understand It.</h1>
+        <p>Your health deserves clarity. Upload your doctor's prescription and get easy-to-understand explanations of your medicines, what they are used for, and the warnings you should know about.</p>
+        <div class="hero-actions">
+          <a href="#upload" class="btn btn-primary">&#11014; Upload Prescription</a>
+          <a href="#medicines" class="btn btn-outline">Explore Medicines</a>
+        </div>
+        <div class="trust">
+          <div>&#10003; Medicine database in English and Tamil</div>
+          <div>&#128274; Read in your browser</div>
+          <div>&#128276; Doses come only from your prescription</div>
+        </div>
+      </div>
+      <div class="hero-art" role="img" aria-label="Illustration of a prescription and medicine explanation cards">
+        <div class="phone-mock">
+          <div class="rx-line"></div><div class="rx-line short"></div><div class="rx-line accent"></div>
+          <div class="rx-line"></div><div class="rx-line short"></div>
+        </div>
+        <div class="med-chip"><span class="dot"></span><div><strong>Paracetamol</strong><small>Fever and pain</small></div></div>
+        <div class="med-chip"><span class="dot"></span><div><strong>Amoxicillin</strong><small>Infections caused by bacteria</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Language selection -->
+  <section class="language">
+    <div class="container">
+      <div class="section-head">
+        <h2>Healthcare Understanding Starts with Your Language.</h2>
+        <p class="lead">Choose your preferred language. Medicine information is available in English and Tamil for now.</p>
+      </div>
+      <div class="lang-grid" id="langGrid">
+        <button class="lang-btn active" data-lang="en"><span class="native">Aa</span><span class="english">English</span></button>
+        <button class="lang-btn" data-lang="ta"><span class="native">அ</span><span class="english">Tamil &middot; தமிழ்</span></button>
+        <button class="lang-btn" disabled title="Not in the database yet"><span class="native">अ</span><span class="english">Hindi &middot; coming soon</span></button>
+        <button class="lang-btn" disabled title="Not in the database yet"><span class="native">అ</span><span class="english">Telugu &middot; coming soon</span></button>
+        <button class="lang-btn" disabled title="Not in the database yet"><span class="native">അ</span><span class="english">Malayalam &middot; coming soon</span></button>
+        <button class="lang-btn" disabled title="Not in the database yet"><span class="native">ಅ</span><span class="english">Kannada &middot; coming soon</span></button>
+      </div>
+      <p class="note">Page buttons and headings stay in English. Medicine information and the explanations on your results follow your choice.</p>
+    </div>
+  </section>
+
+  <!-- Medicine database -->
+  <section id="medicines" style="background:var(--white)">
+    <div class="container">
+      <div class="db-head">
+        <div>
+          <h2>Medicine Database</h2>
+          <p class="lead">Browse medicines in our database and learn what each one is used for.</p>
+        </div>
+        <span class="badge badge-warn">General information, not medical advice</span>
+      </div>
+      <div class="search">
+        <span aria-hidden="true">&#128269;</span>
+        <input type="text" id="medSearch" placeholder="Search by name, brand, spelling or purpose..." aria-label="Search medicines" />
+      </div>
+      <div class="tabs" id="medTabs" role="tablist"></div>
+      <p class="note" id="medCount" style="margin:0 0 20px"></p>
+      <div class="med-grid" id="medGrid">
+        <div class="empty">Loading medicine database…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Prescription upload -->
+  <section id="upload">
+    <div class="container">
+      <div class="section-head">
+        <h2>Your Prescription. One Upload. Better Understanding.</h2>
+        <p class="lead">Upload a clear photo or PDF of your prescription. MediSync reads the text, matches the medicines against its database and explains each one it recognises.</p>
+      </div>
+      <div class="upload-layout">
+        <div>
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose a prescription file to upload">
+            <div class="icon-circle">&#11014;</div>
+            <h3>Drag &amp; drop your prescription here</h3>
+            <p>or choose a clear photo or PDF from your device</p>
+            <button class="btn btn-primary" type="button" id="browseBtn">&#128193; Browse Files</button>
+            <input type="file" id="fileInput" accept="image/*,.pdf,application/pdf" hidden />
+            <div class="formats"><span>JPG</span><span>PNG</span><span>PDF</span></div>
+          </div>
+          <div class="file-name" id="fileName"></div>
+          <div class="status info" id="status" hidden></div>
+
+          <div class="review card" id="reviewPanel" hidden>
+            <label for="ocrText">Text read from your prescription</label>
+            <p class="hint">Handwriting is hard for computers to read. If a medicine name looks wrong, correct it here and press the button to check again.</p>
+            <textarea id="ocrText" spellcheck="false"></textarea>
+            <div style="margin-top:12px">
+              <button class="btn btn-outline" type="button" id="reanalyseBtn">Check corrected text</button>
+            </div>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="card step">
+            <div class="num">1</div>
+            <div><h3>Upload Your Prescription.</h3><p>Upload a photo or PDF from your phone or computer.</p></div>
+          </div>
+          <div class="card step">
+            <div class="num">2</div>
+            <div><h3>We Read and Match the Text.</h3><p>The text is read in your browser and matched against the medicine database. Your file is not sent to our servers.</p></div>
+          </div>
+          <div class="card step">
+            <div class="num">3</div>
+            <div><h3>Understand Your Medicines.</h3><p>See what each medicine is used for, the warnings, and the timing codes such as BD or 1-0-1.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section style="background:var(--white)" id="results">
+    <div class="container">
+      <div class="section-head">
+        <h2>Your Prescription Explained</h2>
+        <p class="lead">Each medicine we recognise appears on its own card, with the line from your prescription and information about it.</p>
+      </div>
+      <div class="summary-bar" id="summaryBar" hidden>
+        <p id="summaryText"></p>
+        <span class="badge" id="summaryBadge"></span>
+      </div>
+      <div class="dash-grid" id="dashGrid">
+        <div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted)">
+          Upload a prescription above to see the medicines it contains here.
+        </div>
+      </div>
+      <p class="disclaimer-line">Always follow your doctor's instructions. The dose comes only from your prescription. If anything here does not match it, ask your doctor or pharmacist before taking the medicine.</p>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how" class="how">
+    <div class="container">
+      <div class="section-head">
+        <h2>How MediSync Works</h2>
+        <p class="lead">Three simple steps designed for patients of every age group.</p>
+      </div>
+      <div class="how-grid">
+        <div class="card how-card">
+          <div class="icon-circle">&#11014;</div>
+          <h3>Upload Your Prescription.</h3>
+          <p>Upload a photo or PDF of your prescription from your phone or computer.</p>
+        </div>
+        <div class="card how-card">
+          <div class="icon-circle">&#128269;</div>
+          <h3>We Match the Medicines.</h3>
+          <p>The text is compared with our medicine database. Lines we cannot match are flagged for checking.</p>
+        </div>
+        <div class="card how-card">
+          <div class="icon-circle">&#128101;</div>
+          <h3>Understand Your Medicines.</h3>
+          <p>Read what each medicine is used for, its warnings, and what the timing codes mean.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feedback -->
+  <section id="feedback">
+    <div class="container feedback-grid">
+      <div>
+        <div class="section-head" style="margin-bottom:28px">
+          <h2>Your Experience Matters to Us.</h2>
+          <p class="lead">We believe healthcare information should be easy for everyone to understand. Your feedback helps us improve the platform.</p>
+        </div>
+        <div class="card sample">
+          <div class="sample-top"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span class="badge">Sample</span></div>
+          <p class="quote">"Shows how verified patient feedback about language clarity and dosage readability will appear once collected."</p>
+          <small>Sample Patient Entry &bull; Tamil Language Mode</small>
+        </div>
+        <div class="card sample">
+          <div class="sample-top"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span class="badge">Sample</span></div>
+          <p class="quote">"Illustrates how caregiver feedback on uncertain handwriting alerts will be displayed here."</p>
+          <small>Sample Caregiver Entry &bull; English Mode</small>
+        </div>
+      </div>
+
+      <div class="card form-card">
+        <h3>Share Your Feedback</h3>
+        <form id="feedbackForm" novalidate>
+          <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" placeholder="Enter your full name" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" name="phone" placeholder="+91 98765 43210" autocomplete="tel" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Submit</button>
+          <div class="form-msg" id="formMsg" role="status"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="background:var(--white)">
+    <div class="container faq">
+      <div class="faq-head">
+        <h2>Frequently Asked Questions</h2>
+        <p class="lead">Quick answers about how MediSync works and how to use it safely.</p>
+      </div>
+      <details>
+        <summary>Is MediSync a replacement for my doctor or pharmacist?</summary>
+        <p>No. MediSync explains information in simple language. Always follow your doctor's instructions and check with a pharmacist if you are unsure.</p>
+      </details>
+      <details>
+        <summary>What kinds of prescriptions can I upload?</summary>
+        <p>JPG, PNG or PDF files of printed or handwritten prescriptions. Clear, well-lit photos give the best results. For PDFs, the first three pages are read.</p>
+      </details>
+      <details>
+        <summary>Is my prescription private?</summary>
+        <p>Your prescription is read inside your browser and is not uploaded to MediSync's servers. The reading tools are downloaded from public CDNs the first time you use them.</p>
+      </details>
+      <details>
+        <summary>Which languages are available?</summary>
+        <p>Medicine information is available in English and Tamil. Other languages are not yet in the database.</p>
+      </details>
+      <details>
+        <summary>Where do the doses come from?</summary>
+        <p>MediSync does not store doses. The dose and timing you see come from the text of your prescription. Timing codes such as BD or 1-0-1 are explained in plain words.</p>
+      </details>
+      <details>
+        <summary>Why does a medicine name look wrong?</summary>
+        <p>Handwriting is hard to read automatically. Correct the text in the review box and press "Check corrected text" to match again.</p>
+      </details>
+      <details>
+        <summary>What if a line is not recognised?</summary>
+        <p>It is shown under "Needs checking". Compare it with your original prescription or ask your doctor or pharmacist to confirm before taking the medicine.</p>
+      </details>
+      <details>
+        <summary>Can I use MediSync for emergencies?</summary>
+        <p>No. For emergencies, contact your local emergency services immediately.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Disclaimer -->
+  <section id="disclaimer" style="padding-top:24px">
+    <div class="container">
+      <div class="disclaimer">
+        <div class="icon-circle">&#9888;</div>
+        <div>
+          <h3>Medical Safety &amp; Trust Disclaimer</h3>
+          <p>MediSync provides general information only and is not a substitute for professional medical advice, diagnosis or treatment. The medicine information is a starter set that a pharmacist or doctor must check before real patients use it. Do not start, stop or change any medicine without consulting your doctor or pharmacist. In a medical emergency, call your local emergency number.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="#top" class="logo"><span class="logo-mark">&#10010;</span><span>MediSync</span></a>
+        <p class="tagline">Understand Your Prescription. Take Medicines with Confidence.</p>
+        <p class="desc">Clear explanations of your prescribed medicines, what they are used for, and their warnings.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#medicines">Explore Medicines</a></li>
+          <li><a href="#upload">Upload Prescription</a></li>
+          <li><a href="#how">About Us</a></li>
+          <li><a href="#feedback">Contact Us</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Trust &amp; Legal</h4>
+        <ul>
+          <li><a href="#faq">Privacy Policy</a></li>
+          <li><a href="#faq">Terms and Conditions</a></li>
+          <li><a href="#disclaimer">Medical Disclaimer</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 MediSync. All rights reserved.</span>
+      <span>Information only. Not a substitute for medical advice.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================================
+     MEDICINE DATABASE (SQLite). Loaded into the browser with sql.js.
+     -- MediSync medicine database (SQLite). English + Tamil.
+     -- Starter data: a pharmacist or doctor MUST check it before real patients use it.
+     -- No doses are stored: the dose always comes from the doctor's prescription.
+     ============================================================ -->
+<script type="text/plain" id="medisync-sql">
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE medicines (
+  id INTEGER PRIMARY KEY,
+  generic_name TEXT NOT NULL,
+  form TEXT NOT NULL CHECK (form IN ('tablet','injection','ointment')),
+  verified INTEGER NOT NULL DEFAULT 0 CHECK (verified IN (0,1)),
+  UNIQUE (generic_name, form)
+);
+
+CREATE TABLE medicine_info (
+  medicine_id INTEGER NOT NULL REFERENCES medicines(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL,
+  used_for TEXT NOT NULL,
+  warning TEXT NOT NULL,
+  PRIMARY KEY (medicine_id, lang)
+);
+
+-- Brand names and spellings as a doctor may write them
+CREATE TABLE aliases (
+  alias TEXT NOT NULL COLLATE NOCASE,
+  medicine_id INTEGER NOT NULL REFERENCES medicines(id) ON DELETE CASCADE,
+  PRIMARY KEY (alias, medicine_id)
+);
+
+-- Short forms found on handwritten prescriptions
+CREATE TABLE abbreviations (
+  code TEXT NOT NULL COLLATE NOCASE,
+  lang TEXT NOT NULL,
+  meaning TEXT NOT NULL,
+  PRIMARY KEY (code, lang)
+);
+
+INSERT INTO medicines (id, generic_name, form) VALUES
+(1,'Paracetamol','tablet'),(2,'Ibuprofen','tablet'),(3,'Amoxicillin','tablet'),
+(4,'Azithromycin','tablet'),(5,'Cetirizine','tablet'),(6,'Pantoprazole','tablet'),
+(7,'Metformin','tablet'),(8,'Amlodipine','tablet'),
+(9,'Human insulin','injection'),(10,'Ceftriaxone','injection'),
+(11,'Diclofenac','injection'),(12,'Ondansetron','injection'),
+(13,'Mupirocin','ointment'),(14,'Povidone iodine','ointment'),
+(15,'Clotrimazole','ointment'),(16,'Silver sulfadiazine','ointment'),
+(17,'Diclofenac','ointment');
+
+INSERT INTO medicine_info (medicine_id, lang, used_for, warning) VALUES
+(1,'en','Fever and pain','Do not take with another paracetamol medicine. Tell the doctor if you have liver disease.'),
+(1,'ta','காய்ச்சல் மற்றும் வலி','பாராசிட்டமால் உள்ள வேறு மருந்துடன் சேர்த்து எடுக்க வேண்டாம். கல்லீரல் நோய் இருந்தால் மருத்துவரிடம் சொல்லுங்கள்.'),
+(2,'en','Pain, swelling and fever','Ask the doctor first if you have stomach ulcer, kidney disease, dengue or are pregnant.'),
+(2,'ta','வலி, வீக்கம் மற்றும் காய்ச்சல்','வயிற்றுப் புண், சிறுநீரக நோய், டெங்கு அல்லது கர்ப்பம் இருந்தால் முதலில் மருத்துவரிடம் கேளுங்கள்.'),
+(3,'en','Infections caused by bacteria','Do not take if allergic to penicillin. Finish the full course.'),
+(3,'ta','பாக்டீரியா தொற்று','பென்சிலின் ஒவ்வாமை இருந்தால் எடுக்க வேண்டாம். மருத்துவர் சொன்ன நாட்கள் முழுவதும் எடுங்கள்.'),
+(4,'en','Infections caused by bacteria','Tell the doctor about heart problems. Finish the full course.'),
+(4,'ta','பாக்டீரியா தொற்று','இதயப் பிரச்சனை இருந்தால் மருத்துவரிடம் சொல்லுங்கள். மருத்துவர் சொன்ன நாட்கள் முழுவதும் எடுங்கள்.'),
+(5,'en','Allergy, sneezing and itching','May cause sleepiness. Be careful when driving.'),
+(5,'ta','ஒவ்வாமை, தும்மல் மற்றும் அரிப்பு','தூக்கம் வரலாம். வண்டி ஓட்டும்போது கவனம்.'),
+(6,'en','Stomach acid and gastric pain','Usually taken before food. Follow your prescription.'),
+(6,'ta','வயிற்று அமிலம் மற்றும் எரிச்சல்','பொதுவாக உணவுக்கு முன் எடுக்கப்படும். மருத்துவர் சீட்டைப் பின்பற்றுங்கள்.'),
+(7,'en','High blood sugar (diabetes)','Usually taken with food. Tell the doctor if you have kidney disease.'),
+(7,'ta','சர்க்கரை நோய்','பொதுவாக உணவுடன் எடுக்கப்படும். சிறுநீரக நோய் இருந்தால் மருத்துவரிடம் சொல்லுங்கள்.'),
+(8,'en','High blood pressure','Do not stop without asking the doctor. Ankles may swell.'),
+(8,'ta','உயர் இரத்த அழுத்தம்','மருத்துவரைக் கேட்காமல் நிறுத்த வேண்டாம். கணுக்கால் வீங்கலாம்.'),
+(9,'en','Diabetes','Sweating, shaking or confusion can mean low sugar. Take sugar if able to swallow and get medical help.'),
+(9,'ta','சர்க்கரை நோய்','வியர்வை, நடுக்கம், குழப்பம் சர்க்கரை குறைவின் அறிகுறி. விழுங்க முடிந்தால் சர்க்கரை சாப்பிட்டு உடனே மருத்துவ உதவி பெறுங்கள்.'),
+(10,'en','Serious bacterial infections','Given by trained staff. Tell them about any antibiotic allergy.'),
+(10,'ta','கடுமையான பாக்டீரியா தொற்று','பயிற்சி பெற்றவர் மட்டுமே போட வேண்டும். மருந்து ஒவ்வாமை இருந்தால் சொல்லுங்கள்.'),
+(11,'en','Strong pain','Given by trained staff. Tell them about ulcer, kidney or heart disease, or pregnancy.'),
+(11,'ta','கடுமையான வலி','பயிற்சி பெற்றவர் மட்டுமே போட வேண்டும். வயிற்றுப் புண், சிறுநீரகம், இதய நோய் அல்லது கர்ப்பம் இருந்தால் சொல்லுங்கள்.'),
+(12,'en','Vomiting and nausea','Tell the doctor about heart rhythm problems.'),
+(12,'ta','வாந்தி மற்றும் குமட்டல்','இதயத் துடிப்புப் பிரச்சனை இருந்தால் மருத்துவரிடம் சொல்லுங்கள்.'),
+(13,'en','Skin infection','For skin only. Keep away from eyes.'),
+(13,'ta','தோல் தொற்று','தோலில் மட்டும் தடவவும். கண்ணில் படக்கூடாது.'),
+(14,'en','Cleaning and protecting small wounds','Do not use if allergic to iodine. Ask the doctor if you have thyroid disease.'),
+(14,'ta','சிறிய காயங்களைப் பாதுகாத்தல்','அயோடின் ஒவ்வாமை இருந்தால் பயன்படுத்த வேண்டாம். தைராய்டு இருந்தால் மருத்துவரிடம் கேளுங்கள்.'),
+(15,'en','Fungal skin infection','Use for as many days as the doctor says, even if it looks better.'),
+(15,'ta','பூஞ்சைத் தோல் தொற்று','சரியானது போலத் தெரிந்தாலும் மருத்துவர் சொன்ன நாட்கள் வரை தடவவும்.'),
+(16,'en','Preventing infection in burns','Tell the doctor about sulfa allergy or pregnancy. Not for newborns.'),
+(16,'ta','தீக்காயத் தொற்றைத் தடுத்தல்','சல்ஃபா ஒவ்வாமை அல்லது கர்ப்பம் இருந்தால் சொல்லுங்கள். பிறந்த குழந்தைக்கு வேண்டாம்.'),
+(17,'en','Joint and muscle pain','Do not apply on cuts or broken skin.'),
+(17,'ta','மூட்டு மற்றும் தசை வலி','வெட்டுக் காயம் அல்லது புண் மீது தடவ வேண்டாம்.');
+
+INSERT INTO aliases (alias, medicine_id) VALUES
+('Paracetamol',1),('PCM',1),('Dolo',1),('Crocin',1),('Calpol',1),
+('Ibuprofen',2),('Brufen',2),('Amoxicillin',3),('Mox',3),
+('Azithromycin',4),('Azithral',4),('Cetirizine',5),('Cetzine',5),('Okacet',5),
+('Pantoprazole',6),('Pan',6),('Pantocid',6),('Metformin',7),('Glycomet',7),
+('Amlodipine',8),('Amlong',8),('Insulin',9),('Actrapid',9),
+('Ceftriaxone',10),('Monocef',10),('Diclofenac',11),('Voveran',11),
+('Ondansetron',12),('Emeset',12),('Mupirocin',13),('T-Bact',13),
+('Povidone iodine',14),('Betadine',14),('Clotrimazole',15),('Candid',15),
+('Silver sulfadiazine',16),('Silverex',16),('Diclofenac',17),('Voveran',17);
+
+INSERT INTO abbreviations (code, lang, meaning) VALUES
+('OD','en','Once a day'),('OD','ta','ஒரு நாளைக்கு ஒரு முறை'),
+('BD','en','Twice a day'),('BD','ta','ஒரு நாளைக்கு இரண்டு முறை'),
+('TDS','en','Three times a day'),('TDS','ta','ஒரு நாளைக்கு மூன்று முறை'),
+('QID','en','Four times a day'),('QID','ta','ஒரு நாளைக்கு நான்கு முறை'),
+('HS','en','At bedtime'),('HS','ta','தூங்கும் முன்'),
+('SOS','en','Only when needed'),('SOS','ta','தேவைப்படும்போது மட்டும்'),
+('AC','en','Before food'),('AC','ta','உணவுக்கு முன்'),
+('PC','en','After food'),('PC','ta','உணவுக்குப் பின்'),
+('STAT','en','Immediately'),('STAT','ta','உடனடியாக'),
+('1-0-1','en','Morning and night'),('1-0-1','ta','காலை மற்றும் இரவு'),
+('1-1-1','en','Morning, afternoon and night'),('1-1-1','ta','காலை, மதியம், இரவு'),
+('1-0-0','en','Morning only'),('1-0-0','ta','காலை மட்டும்'),
+('0-0-1','en','Night only'),('0-0-1','ta','இரவு மட்டும்');
+
+-- One row per name, form and language: what the website shows
+CREATE VIEW medicine_lookup AS
+SELECT a.alias, m.id AS medicine_id, m.generic_name, m.form, m.verified,
+       i.lang, i.used_for, i.warning
+FROM aliases a
+JOIN medicines m ON m.id = a.medicine_id
+JOIN medicine_info i ON i.medicine_id = m.id;
+</script>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz1C4FBgX8yk9AYP8WRPVdw4s9nxba8NLSegP3vxeVPey9aFScDDhBSqstuvyCSrGyS/exec";
+const SQLJS_BASE = "https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/";
+const SQLJS_URL = SQLJS_BASE + "sql-wasm.js";
+const TESSERACT_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+const PDFJS_WORKER_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const OCR_LANGUAGES = "eng";
+const MAX_FILE_MB = 15;
+const MAX_PDF_PAGES = 3;
+
+// UI labels shown inside cards, in each supported language.
+const LABELS = {
+  en: {
+    fromRx: "From your prescription",
+    timing: "Timing as written",
+    usedFor: "What it is used for",
+    warning: "Warning",
+    aliases: "Also written as",
+    notVerified: "Not yet checked by a pharmacist. Confirm with your pharmacist or doctor.",
+    found: "Found",
+    needsCheck: "Needs checking",
+    notMatched: "Not matched to our database",
+    uncertain: "Uncertain",
+    moreDetails: "More details",
+    noMatch: "No medicines from our database were found in this text. Check the text for typing mistakes, or search the Medicine Database.",
+    unmatchedText: "We could not identify these lines",
+    unmatchedAdvice: "Compare these lines with your original prescription, or confirm the medicine name and dose with your doctor or pharmacist before taking anything.",
+    noMedicines: "No medicines match your search."
+  },
+  ta: {
+    fromRx: "மருந்துச் சீட்டிலிருந்து",
+    timing: "சீட்டில் உள்ள நேரம்",
+    usedFor: "இதற்குப் பயன்படுத்தப்படுகிறது",
+    warning: "எச்சரிக்கை",
+    aliases: "வேறு பெயர்கள்",
+    notVerified: "மருந்தாளர் இன்னும் சரிபார்க்கவில்லை. மருந்தாளர் அல்லது மருத்துவரிடம் உறுதிப்படுத்துங்கள்.",
+    found: "கண்டறியப்பட்டது",
+    needsCheck: "சரிபார்க்க வேண்டும்",
+    notMatched: "எங்கள் தரவுத்தளத்துடன் பொருந்தவில்லை",
+    uncertain: "உறுதியில்லை",
+    moreDetails: "மேலும் விவரங்கள்",
+    noMatch: "இந்த உரையில் எங்கள் தரவுத்தளத்தின் மருந்துகள் எதுவும் கிடைக்கவில்லை. எழுத்துப் பிழைகளைச் சரிபாருங்கள், அல்லது மருந்துத் தரவுத்தளத்தில் தேடுங்கள்.",
+    unmatchedText: "இந்த வரிகளை எங்களால் அடையாளம் காண முடியவில்லை",
+    unmatchedAdvice: "இந்த வரிகளை உங்கள் அசல் மருந்துச் சீட்டுடன் ஒப்பிடுங்கள், அல்லது எதையும் எடுப்பதற்கு முன் மருத்துவர் அல்லது மருந்தாளரிடம் உறுதிப்படுத்துங்கள்.",
+    noMedicines: "உங்கள் தேடலுக்கு மருந்துகள் எதுவும் பொருந்தவில்லை."
+  }
+};
+
+const FORM_LABEL = { tablet: "Tablet", injection: "Injection", ointment: "Ointment" };
+
+let db = null;
+let currentLang = "en";
+let activeForm = "all";
+let lastResult = null;
+
+// Indexes built from the database
+const MEDS = new Map();        // id -> { id, name, form, verified, info: {en, ta}, aliases: Set }
+const ALIAS_EXACT = new Map(); // normalised alias -> Set of medicine ids
+const ALIAS_WORDS = [];        // { word, id } for fuzzy matching
+const ABBR = new Map();        // CODE -> { en, ta }
+const ALIAS_LIST = [];         // { norm, nospace, id } for whole-name matching
+
+// ============================================================
+// HELPERS
+// ============================================================
+function h(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") node.className = v;
+      else node.setAttribute(k, v);
+    }
+  }
+  for (const c of children.flat()) {
+    if (c === null || c === undefined || c === false) continue;
+    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return node;
+}
+
+function normalize(s) {
+  return String(s).toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function txt(value, fallback) {
+  const s = value === null || value === undefined ? "" : String(value).trim();
+  if (!s || s.toLowerCase() === "null" || s.toLowerCase() === "undefined") {
+    return fallback || "Not available in the database";
+  }
+  return s;
+}
+
+function tokensOf(line) {
+  return line.toUpperCase().split(/[\s,;:/()]+/).filter(Boolean);
+}
+
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+function labels() { return LABELS[currentLang] || LABELS.en; }
+
+function infoFor(m) { return m.info[currentLang] || m.info.en || { used_for: "", warning: "" }; }
+
+function infoBlock(title, text) {
+  return h("div", { class: "info-block" }, h("h4", null, title), h("p", null, txt(text)));
+}
+
+// ============================================================
+// DATABASE
+// ============================================================
+function rowsOf(sql, params) {
+  const stmt = db.prepare(sql);
+  try {
+    if (params) stmt.bind(params);
+    const out = [];
+    while (stmt.step()) out.push(stmt.getAsObject());
+    return out;
+  } finally {
+    stmt.free();
+  }
+}
+
+function buildIndexes() {
+  // Medicine names, forms and per-language information come from the view.
+  const lookup = rowsOf("SELECT alias, medicine_id, generic_name, form, verified, lang, used_for, warning FROM medicine_lookup");
+  const seenWords = new Set();
+
+  for (const r of lookup) {
+    if (r.medicine_id === null || !r.alias || !r.generic_name) continue;
+    if (!MEDS.has(r.medicine_id)) {
+      MEDS.set(r.medicine_id, {
+        id: r.medicine_id, name: r.generic_name, form: r.form,
+        verified: r.verified === 1, info: {}, aliases: new Set()
+      });
+    }
+    const m = MEDS.get(r.medicine_id);
+    m.info[r.lang] = { used_for: r.used_for, warning: r.warning };
+    m.aliases.add(r.alias);
+
+    const norm = normalize(r.alias);
+    ALIAS_LIST.push({ norm, nospace: norm.replace(/ /g, ""), id: r.medicine_id });
+    if (!ALIAS_EXACT.has(norm)) ALIAS_EXACT.set(norm, new Set());
+    ALIAS_EXACT.get(norm).add(r.medicine_id);
+
+    for (const w of norm.split(" ")) {
+      const key = w + "|" + r.medicine_id;
+      if (w.length >= 4 && !seenWords.has(key)) {
+        seenWords.add(key);
+        ALIAS_WORDS.push({ word: w, id: r.medicine_id });
+      }
+    }
+  }
+
+  for (const r of rowsOf("SELECT code, lang, meaning FROM abbreviations")) {
+    const code = r.code.toUpperCase();
+    if (!ABBR.has(code)) ABBR.set(code, {});
+    ABBR.get(code)[r.lang] = r.meaning;
+  }
+}
+
+function setDbMessage(msg) {
+  document.getElementById("medCount").textContent = msg;
+}
+
+async function loadDatabase() {
+  setDbMessage("Loading medicine database…");
+  await loadScript(SQLJS_URL);
+  if (typeof initSqlJs !== "function") throw new Error("the SQL engine did not load");
+  const SQL = await initSqlJs({ locateFile: f => SQLJS_BASE + f });
+  db = new SQL.Database();
+  db.exec(document.getElementById("medisync-sql").textContent);
+  buildIndexes();
+  if (!MEDS.size) throw new Error("the medicine table is empty");
+}
+
+// ============================================================
+// MATCHING
+// ============================================================
+const DOSE_PATTERN = /\b(\d+(\.\d+)?\s?(mg|mcg|ml|g|iu|%)|tabs?|tablets?|caps?|capsules?|syrup|drops?|ointment|cream|inhaler|injection|od|bd|tds|qid|sos|prn|daily|times|days?|weeks?|morning|night|nightly|before|after|food)\b/i;
+
+function isDoseLine(line) {
+  return DOSE_PATTERN.test(line) || tokensOf(line).some(t => ABBR.has(t));
+}
+
+function idsForWord(word) {
+  if (!word) return [];
+  const exact = ALIAS_EXACT.get(word);
+  if (exact) return [...exact];
+  if (word.length < 4) return [];
+
+  // Tolerates small OCR errors such as "amoxicilin" for "amoxicillin".
+  let best = Infinity;
+  let ids = new Set();
+  for (const { word: w, id } of ALIAS_WORDS) {
+    if (Math.abs(w.length - word.length) > 3) continue;
+    const d = levenshtein(word, w);
+    const maxDist = w.length >= 10 ? 3 : w.length >= 6 ? 2 : 1;
+    if (d > maxDist) continue;
+    if (d < best) { best = d; ids = new Set([id]); }
+    else if (d === best) ids.add(id);
+  }
+  return [...ids];
+}
+
+function idsOnLine(line) {
+  const norm = normalize(line);
+  const nospace = norm.replace(/ /g, "");
+
+  // 1. A whole name appears in the line, even if OCR joined or split its words.
+  const direct = new Set();
+  for (const a of ALIAS_LIST) {
+    if (a.nospace.length >= 5 && nospace.includes(a.nospace)) direct.add(a.id);
+  }
+  if (direct.size) return [...direct];
+
+  // 2. Individual words, allowing small spelling mistakes.
+  for (const w of norm.split(" ")) {
+    const ids = idsForWord(w);
+    if (ids.length) return ids;
+  }
+  return [];
+}
+
+function analysePrescription(text) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const found = new Map();
+  const used = new Set();
+
+  lines.forEach((line, idx) => {
+    if (used.has(idx)) return;
+    const ids = idsOnLine(line).filter(id => MEDS.has(id));
+    if (!ids.length) return;
+
+    used.add(idx);
+    ids.forEach(id => {
+      if (!found.has(id)) found.set(id, { med: MEDS.get(id), lines: [] });
+      found.get(id).lines.push(line);
+    });
+
+    // Dose instructions are often printed on the line below the medicine name.
+    const next = lines[idx + 1];
+    if (next && !used.has(idx + 1) && isDoseLine(next) && !idsOnLine(next).length) {
+      used.add(idx + 1);
+      ids.forEach(id => found.get(id).lines.push(next));
+    }
+  });
+
+  const unmatched = lines.filter((line, idx) => !used.has(idx) && isDoseLine(line));
+  return { found: [...found.values()], unmatched, lines };
+}
+
+function codesIn(lines) {
+  const codes = new Set();
+  lines.forEach(line => tokensOf(line).forEach(t => { if (ABBR.has(t)) codes.add(t); }));
+  return [...codes];
+}
+
+function abbrMeaning(code) {
+  const entry = ABBR.get(code) || {};
+  return txt(entry[currentLang] || entry.en, "Meaning not in database");
+}
+
+// ============================================================
+// RENDERING
+// ============================================================
+function renderResults(result) {
+  lastResult = result;
+  const L = labels();
+  const grid = document.getElementById("dashGrid");
+  const cards = [];
+
+  result.found.forEach(({ med: m, lines }) => {
+    const info = infoFor(m);
+    const codes = codesIn(lines);
+    cards.push(
+      h("article", { class: "card" },
+        h("div", { class: "med-head" },
+          h("div", null, h("h3", null, txt(m.name, "Unknown medicine")), h("small", null, FORM_LABEL[m.form] || "Form not listed")),
+          h("span", { class: "badge" }, L.found)
+        ),
+        h("div", { class: "instr" },
+          h("h4", null, L.fromRx),
+          h("div", { class: "value" }, lines.join("\n"))
+        ),
+        codes.length ? h("div", { class: "instr" },
+          h("h4", null, L.timing),
+          codes.map(c => h("div", { class: "value" }, `${c} = ${abbrMeaning(c)}`))
+        ) : null,
+        infoBlock(L.usedFor, info.used_for),
+        infoBlock(L.warning, info.warning),
+        m.verified ? null : h("p", { class: "disclaimer-line" }, L.notVerified)
+      )
+    );
+  });
+
+  if (result.unmatched.length) {
+    cards.push(
+      h("article", { class: "card" },
+        h("div", { class: "med-head" },
+          h("div", null, h("h3", null, L.needsCheck), h("small", null, L.notMatched)),
+          h("span", { class: "badge badge-warn" }, L.uncertain)
+        ),
+        h("div", { class: "warning-callout" },
+          h("strong", null, L.unmatchedText),
+          result.unmatched.map(line => h("p", null, line))
+        ),
+        h("div", { class: "next-step" }, h("p", null, L.unmatchedAdvice))
+      )
+    );
+  }
+
+  if (!cards.length) {
+    cards.push(h("article", { class: "card" },
+      h("h3", null, L.noMatch),
+      h("p", { class: "disclaimer-line" }, "Our database has starter medicines only. A medicine that is not listed cannot be explained yet."),
+      h("div", { class: "instr" },
+        h("h4", null, "Text we read"),
+        h("div", { class: "value" }, result.lines.length ? result.lines.join("\n") : "(no text)")
+      )
+    ));
+  }
+  grid.replaceChildren(...cards);
+
+  const summary = document.getElementById("summaryText");
+  summary.replaceChildren(
+    h("strong", null, `${result.found.length} medicine${result.found.length === 1 ? "" : "s"} recognised`),
+    ` · ${result.unmatched.length} line${result.unmatched.length === 1 ? "" : "s"} need checking`
+  );
+  document.getElementById("summaryBadge").textContent = "Prescription read";
+  document.getElementById("summaryBar").hidden = false;
+}
+
+function renderTabs() {
+  const tabs = [["all", "All"], ["tablet", "Tablets"], ["injection", "Injections"], ["ointment", "Ointments"]];
+  document.getElementById("medTabs").replaceChildren(...tabs.map(([key, label]) =>
+    h("button", {
+      class: "tab" + (key === activeForm ? " active" : ""),
+      type: "button",
+      role: "tab",
+      "data-form": key
+    }, label)
+  ));
+}
+
+function matchesQuery(m, q) {
+  const hay = normalize([m.name, FORM_LABEL[m.form], infoFor(m).used_for, ...m.aliases].join(" "));
+  return q.split(" ").every(word => hay.includes(word));
+}
+
+function renderDatabase() {
+  const L = labels();
+  const q = normalize(document.getElementById("medSearch").value);
+  const all = [...MEDS.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const list = all.filter(m =>
+    (activeForm === "all" || m.form === activeForm) && (!q || matchesQuery(m, q))
+  );
+  const verifiedCount = all.filter(m => m.verified).length;
+
+  document.getElementById("medCount").textContent =
+    `Showing ${list.length} of ${all.length} medicines. Pharmacist-checked: ${verifiedCount} of ${all.length}.`;
+
+  const grid = document.getElementById("medGrid");
+  if (!list.length) {
+    grid.replaceChildren(h("div", { class: "empty" }, L.noMedicines));
+    return;
+  }
+
+  grid.replaceChildren(...list.map(m => {
+    const info = infoFor(m);
+    return h("article", { class: "card med-card" },
+      h("span", { class: "badge", style: "align-self:flex-start" }, FORM_LABEL[m.form] || "Form not listed"),
+      h("h3", null, txt(m.name, "Unknown medicine")),
+      h("p", null, txt(info.used_for)),
+      h("details", { class: "more" },
+        h("summary", null, L.moreDetails),
+        h("div", { class: "more-body" },
+          infoBlock(L.warning, info.warning),
+          infoBlock(L.aliases, [...m.aliases].join(", ")),
+          m.verified ? null : h("p", { class: "disclaimer-line" }, L.notVerified)
+        )
+      )
+    );
+  }));
+}
+
+function setLanguage(lang) {
+  currentLang = lang;
+  document.querySelectorAll("#langGrid .lang-btn").forEach(b =>
+    b.classList.toggle("active", b.dataset.lang === lang)
+  );
+  document.getElementById("navLang").value = lang;
+  if (db) {
+    renderDatabase();
+    if (lastResult) renderResults(lastResult);
+  }
+}
+
+// ============================================================
+// OCR (images and PDFs), done in the browser
+// ============================================================
+const loadedScripts = {};
+function loadScript(src) {
+  if (!loadedScripts[src]) {
+    loadedScripts[src] = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("Could not load " + src));
+      document.head.appendChild(s);
+    });
+  }
+  return loadedScripts[src];
+}
+
+let workerPromise = null;
+function ocrLogger(m) {
+  if (m.status === "recognizing text") {
+    setStatus(`Reading text… ${Math.round(m.progress * 100)}%`, "info");
+  }
+}
+function getOcrWorker() {
+  if (!workerPromise) {
+    workerPromise = Tesseract.createWorker(OCR_LANGUAGES, 1, { logger: ocrLogger })
+      .catch(() => Tesseract.createWorker("eng", 1, { logger: ocrLogger }));
+  }
+  return workerPromise;
+}
+
+async function prepareImage(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = bitmap.width < 1600 ? 2 : 1;
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width * scale;
+  canvas.height = bitmap.height * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.filter = "grayscale(100%) contrast(150%)";
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+async function pdfPagesToCanvases(file) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const count = Math.min(pdf.numPages, MAX_PDF_PAGES);
+  const canvases = [];
+  for (let i = 1; i <= count; i++) {
+    const page = await pdf.getPage(i);
+    const viewport = page.getViewport({ scale: 2 });
+    const canvas = document.createElement("canvas");
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+    canvases.push(canvas);
+  }
+  return canvases;
+}
+
+function setStatus(message, kind) {
+  const box = document.getElementById("status");
+  box.textContent = message;
+  box.className = "status " + kind;
+  box.hidden = !message;
+}
+
+async function processFile(file) {
+  if (!file) return;
+  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  const isImage = file.type.startsWith("image/");
+  document.getElementById("fileName").textContent = file.name;
+
+  if (!isPdf && !isImage) {
+    setStatus("Please upload a JPG, PNG or PDF file.", "err");
+    return;
+  }
+  if (file.size > MAX_FILE_MB * 1024 * 1024) {
+    setStatus(`That file is larger than ${MAX_FILE_MB} MB. Please upload a smaller file.`, "err");
+    return;
+  }
+
+  try {
+    setStatus("Preparing the reader (first time only)…", "info");
+    await loadScript(TESSERACT_URL);
+
+    let sources;
+    if (isPdf) {
+      await loadScript(PDFJS_URL);
+      sources = await pdfPagesToCanvases(file);
+    } else {
+      sources = [await prepareImage(file)];
+    }
+
+    const worker = await getOcrWorker();
+    let text = "";
+    for (let i = 0; i < sources.length; i++) {
+      setStatus(`Reading page ${i + 1} of ${sources.length}…`, "info");
+      const { data } = await worker.recognize(sources[i]);
+      text += data.text + "\n";
+    }
+
+    document.getElementById("ocrText").value = text.trim();
+    document.getElementById("reviewPanel").hidden = false;
+
+    setStatus("Matching medicines…", "info");
+    await dbReady;
+    if (!db) {
+      setStatus("The medicine database could not load, so the text cannot be matched. Check your internet connection and refresh the page.", "err");
+      return;
+    }
+    runAnalysis();
+    setStatus("Done. Check the results below and correct the text if a name looks wrong.", "ok");
+  } catch (err) {
+    console.error(err);
+    setStatus("We could not read this file (" + err.message + "). Try a clearer, well-lit photo, or check your internet connection and try again.", "err");
+  }
+}
+
+function runAnalysis() {
+  const text = document.getElementById("ocrText").value;
+  if (!text.trim()) {
+    setStatus("There is no text to check. Upload a prescription or type the medicine names in the text box.", "err");
+    return;
+  }
+  if (!db) {
+    setStatus("The medicine database is still loading. Please try again in a moment.", "info");
+    return;
+  }
+  renderResults(analysePrescription(text));
+  document.getElementById("results").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ============================================================
+// START-UP AND EVENTS
+// ============================================================
+const dbReady = loadDatabase()
+  .then(() => { renderTabs(); renderDatabase(); })
+  .catch(err => {
+    console.error(err);
+    document.getElementById("medGrid").replaceChildren(
+      h("div", { class: "empty" }, "The medicine database could not load: " + err.message + ". Check your internet connection and refresh the page.")
+    );
+    setDbMessage("Medicine database not loaded.");
+  });
+
+// Language: the page buttons and the header dropdown both drive setLanguage()
+document.querySelectorAll("#langGrid .lang-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (btn.disabled) return;
+    setLanguage(btn.dataset.lang);
+  });
+});
+document.getElementById("navLang").addEventListener("change", e => setLanguage(e.target.value));
+
+// Medicine database
+document.getElementById("medTabs").addEventListener("click", e => {
+  const btn = e.target.closest(".tab");
+  if (!btn) return;
+  activeForm = btn.dataset.form;
+  renderTabs();
+  renderDatabase();
+});
+document.getElementById("medSearch").addEventListener("input", () => { if (db) renderDatabase(); });
+
+// Upload
+const dropzone = document.getElementById("dropzone");
+const fileInput = document.getElementById("fileInput");
+
+document.getElementById("browseBtn").addEventListener("click", e => {
+  e.stopPropagation();
+  fileInput.click();
+});
+dropzone.addEventListener("click", () => fileInput.click());
+dropzone.addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    fileInput.click();
+  }
+});
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files[0];
+  fileInput.value = "";
+  processFile(file);
+});
+["dragenter", "dragover"].forEach(ev =>
+  dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add("drag"); })
+);
+["dragleave", "drop"].forEach(ev =>
+  dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove("drag"); })
+);
+dropzone.addEventListener("drop", e => processFile(e.dataTransfer.files[0]));
+
+document.getElementById("reanalyseBtn").addEventListener("click", () => {
+  dbReady.then(runAnalysis);
+});
+
+// Feedback form: Name, Email and Phone to Google Sheets
+const form = document.getElementById("feedbackForm");
+const formMsg = document.getElementById("formMsg");
+const submitBtn = document.getElementById("submitBtn");
+
+function showFormMessage(text, kind) {
+  formMsg.className = "form-msg show " + kind;
+  formMsg.textContent = text;
+}
+
+function showSuccess() {
+  showFormMessage("Thank you! Your details have been submitted.", "ok");
+  form.reset();
+  submitBtn.disabled = false;
+  submitBtn.textContent = "Submit";
+}
+
+function showError() {
+  showFormMessage("Something went wrong. Please check your connection and try again.", "err");
+  submitBtn.disabled = false;
+  submitBtn.textContent = "Submit";
+}
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const nameEl = document.getElementById("name");
+  const emailEl = document.getElementById("email");
+  const phoneEl = document.getElementById("phone");
+  const name = nameEl.value.trim();
+  const email = emailEl.value.trim();
+  const phone = phoneEl.value.trim();
+
+  [nameEl, emailEl, phoneEl].forEach(el => el.classList.remove("invalid"));
+  let valid = true;
+  if (!name) { nameEl.classList.add("invalid"); valid = false; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { emailEl.classList.add("invalid"); valid = false; }
+  if (!/^[+0-9\s-]{7,20}$/.test(phone)) { phoneEl.classList.add("invalid"); valid = false; }
+  if (!valid) {
+    showFormMessage("Please enter your name, a valid email and a valid phone number.", "err");
+    return;
+  }
+
+  formMsg.className = "form-msg";
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Submitting...";
+
+  const url = SCRIPT_URL + "?" + new URLSearchParams({ name, email, phone });
+  fetch(url, { method: "GET", mode: "no-cors" })
+    .then(() => showSuccess())
+    .catch(() => showError());
+});
+</script>
+</body>
+</html>
